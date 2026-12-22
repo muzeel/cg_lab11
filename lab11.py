@@ -74,16 +74,24 @@ def make_quad():
     ], dtype=np.float32)
 
 
-def make_fan(segments=12, radius=0.85):
-    """Веер: круг из треугольников, сходящихся в центре (0,0).
-    segments треугольников, у каждого одна вершина общая — центр."""
+def make_fan(segments=12, radius=1.55, apex=(0.0, -0.85),
+             angle_start=55.0, angle_end=125.0):
+    """Веер: треугольники с общей вершиной-основанием (apex),
+    расходящиеся дугой вверх."""
+    ax, ay = apex
+    a_start = math.radians(angle_start)
+    a_end   = math.radians(angle_end)
     verts = []
     for i in range(segments):
-        a1 = 2.0 * math.pi * i / segments
-        a2 = 2.0 * math.pi * (i + 1) / segments
-        verts.extend([0.0, 0.0, 0.0])                                     # центр
-        verts.extend([radius * math.cos(a1), radius * math.sin(a1), 0.0]) # точка 1
-        verts.extend([radius * math.cos(a2), radius * math.sin(a2), 0.0]) # точка 2
+        t1 = a_start + (a_end - a_start) * i / segments
+        t2 = a_start + (a_end - a_start) * (i + 1) / segments
+        # общая вершина-основание (apex) — дублируется в каждом треугольнике
+        verts.extend([ax, ay, 0.0])
+        # две точки на дуге
+        verts.extend([ax + radius * math.cos(t1),
+                      ay + radius * math.sin(t1), 0.0])
+        verts.extend([ax + radius * math.cos(t2),
+                      ay + radius * math.sin(t2), 0.0])
     return np.array(verts, dtype=np.float32)
 
 
